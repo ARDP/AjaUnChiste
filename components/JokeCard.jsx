@@ -15,21 +15,42 @@ export default function JokeCard() {
   }
 
   useEffect(() => {
-    loadJoke();
+    let mounted = true;
+
+    async function loadInitialJoke() {
+      const data = await getMixedJoke();
+      if (mounted) {
+        setJoke(data);
+        setLoading(false);
+      }
+    }
+
+    loadInitialJoke();
+    return () => (mounted = false);
   }, []);
 
   return (
-    <div className="bg-gray-100 rounded-xl p-6 max-w-md w-full text-center shadow">
-      {loading && <p>Buscando una risa… 😄</p>}
+    <div className="bg-gray-100 md:bg-gray-900 rounded-xl p-6 max-w-md w-full text-center shadow">
+      {loading && (
+        <p className="text-gray-700 md:text-gray-300">
+          Buscando una risa… 😄
+        </p>
+      )}
 
       {!loading && joke?.type === "single" && (
-        <p className="text-lg">{joke.joke}</p>
+        <p className="text-lg text-gray-900 md:text-gray-100">
+          {joke.joke}
+        </p>
       )}
 
       {!loading && joke?.type === "twopart" && (
         <>
-          <p className="font-semibold mb-2">{joke.setup}</p>
-          <p>{joke.delivery}</p>
+          <p className="font-semibold mb-2 text-gray-900 md:text-gray-100">
+            {joke.setup}
+          </p>
+          <p className="text-gray-900 md:text-gray-100">
+            {joke.delivery}
+          </p>
         </>
       )}
 
